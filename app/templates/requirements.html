@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Requirements Doc{% endblock %}
+
+{% block badge %}
+<div class="stamp-badge"><span class="dot"></span> {{ covered_count }} / {{ total_modules }} mechanics covered</div>
+{% endblock %}
+
+{% block content %}
+{% if not student.name %}
+<div class="card">
+  <p class="muted">Enter your name on the <a href="{{ url_for('studio.index') }}">Game Brief</a> tab first — it's how your work gets saved and shown to your instructor.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>1 · Project overview</h2>
+  <p class="muted">Filled in once — this becomes the front matter of your exported requirements document.</p>
+  <form method="post" action="{{ url_for('studio.requirements_overview') }}">
+    <div class="form-grid" style="margin-top:14px;">
+      <div class="form-field span2">
+        <label for="ov-purpose">Purpose</label>
+        <textarea id="ov-purpose" name="purpose" rows="2" placeholder="What is {{ game_name }} for, and what problem/experience does it deliver?">{{ overview.purpose or '' }}</textarea>
+      </div>
+      <div class="form-field">
+        <label for="ov-audience">Target audience</label>
+        <input type="text" id="ov-audience" name="target_audience" value="{{ overview.target_audience or '' }}" placeholder="e.g. casual players, ages 8+" />
+      </div>
+      <div class="form-field">
+        <label for="ov-devenv">Development environment</label>
+        <input type="text" id="ov-devenv" name="dev_environment" value="{{ overview.dev_environment or 'Scratch 3.0 (.sb3)' }}" />
+      </div>
+      <div class="form-field span2">
+        <label for="ov-scopein">In scope</label>
+        <textarea id="ov-scopein" name="scope_in" rows="2" placeholder="What this version of the game does cover">{{ overview.scope_in or '' }}</textarea>
+      </div>
+      <div class="form-field span2">
+        <label for="ov-scopeout">Out of scope</label>
+        <textarea id="ov-scopeout" name="scope_out" rows="2" placeholder="What it deliberately does NOT cover (e.g. multiple levels, save/load, sound)">{{ overview.scope_out or '' }}</textarea>
+      </div>
+      <div class="form-field span2">
+        <label for="ov-assumptions">Assumptions / constraints</label>
+        <textarea id="ov-assumptions" name="assumptions" rows="2" placeholder="e.g. single-screen stage only, keyboard input only, runs in the Scratch editor or app">{{ overview.assumptions or '' }}</textarea>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="btn" type="submit">Save overview</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" id="newReqCard">
+  <h2>2 · Write a requirement</h2>
+  <p class="muted">Pick a mechanic first — the hint box will suggest behaviors worth specifying.</p>
+  <form method="post" action="{{ url_for('studio.requirements_new') }}" id="newReqForm">
+    <div class="form-grid" style="margin-top:14px;">
+      <div class="form-field">
+        <label for="r-module">Mechanic</label>
+        <select id="r-module" name="module_id" onchange="qaLab.updateHint(this.value)">
+          {% for m in modules %}
+          <option value="{{ m.id }}">{{ m.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="r-type">Requirement type</label>
+        <select id="r-type" name="req_type">
+          {% for t in req_types %}<option>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field span2" id="moduleHintBox"></div>
+
+      <div class="form-field">
+        <label for="r-priority">Priority (MoSCoW)</label>
+        <select id="r-priority" name="priority">
+          {% for p in req_moscow %}<option {% if p=='Must have' %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-field"></div>
+
+      <div class="form-field span2">
+        <label for="r-statement">Requirement statement</label>
+        <textarea id="r-statement" name="statement" rows="2" placeholder="e.g. The system shall reverse Enemy's direction when its x position reaches ±190." required></textarea>
+      </div>
+
+      <div class="form-field span2">
+        <label for="r-accept">Acceptance criteria</label>
+        <textarea id="r-accept" name="acceptance_criteria" rows="2" placeholder="How would someone verify this requirement is met — be specific and checkable"></textarea>
+      </div>
+
+      <div class="form-field span2">
+        <label for="r-notes">Notes</label>
+        <input type="text" id="r-notes" name="notes" placeholder="Optional — open questions, rationale, edge cases to revisit" />
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;">
+      <button class="btn" type="submit">Add requirement</button>
+      <button class="btn ghost" type="reset">Clear form</button>
+    </div>
+  </form>
+</div>
+
+<div class="ledger-toolbar">
+  <h2 class="serif" style="margin:0;font-size:19px;">Your requirements <span class="muted mono" style="font-size:13px;">({{ requirements|length }} requirement{{ '' if requirements|length==1 else 's' }})</span></h2>
+  <form method="get" class="filters">
+    <select name="module" onchange="this.form.submit()">
+      <option value="">All mechanics</option>
+      {% for m in modules %}<option value="{{ m.id }}" {% if module_filter==m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+    </select>
+    <select name="type" onchange="this.form.submit()">
+      <option value="">All types</option>
+      {% for t in req_types %}<option {% if type_filter==t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    <a class="btn secondary btn-sm" href="{{ url_for('studio.export_requirements_md') }}">Export document (.md)</a>
+  </form>
+</div>
+
+{% if not requirements %}
+<div class="empty">No requirements {{ 'match this filter' if (module_filter or type_filter) else 'yet. Fill out the form above to write your first one.' }}</div>
+{% endif %}
+
+{% for r in requirements %}
+{% set m = modules_by_id.get(r.module_id) %}
+<div class="ticket">
+  <div class="ticket-head">
+    <div>
+      <div class="ticket-id">{{ r.code }} · {{ m.name if m else '—' }}</div>
+      <div class="ticket-title">{{ r.statement }}</div>
+      <div class="ticket-meta">
+        <span class="tag type-{{ r.req_type|replace('-', '')|replace(' ','') }}">{{ r.req_type }}</span>
+        <span class="tag moscow-{{ moscow_class.get(r.priority, 'must') }}">{{ r.priority }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="ticket-body">
+    {% if r.acceptance_criteria %}<div class="field-row"><div class="field-label">Acceptance criteria</div><div class="field-val">{{ r.acceptance_criteria }}</div></div>{% endif %}
+    {% if r.notes %}<div class="field-row"><div class="field-label">Notes</div><div class="field-val">{{ r.notes }}</div></div>{% endif %}
+  </div>
+  {% if r.feedback %}
+  <div class="feedback-box">
+    <h4>Mentor feedback</h4>
+    <div class="feedback-score">Clarity score: {{ r.feedback.score }}/5</div>
+    {% if r.feedback.strengths %}<div class="fb-section-label">Strong points</div><ul>{% for s in r.feedback.strengths %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    {% if r.feedback.gaps %}<div class="fb-section-label">Gaps</div><ul>{% for s in r.feedback.gaps %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    {% if r.feedback.suggestions %}<div class="fb-section-label">Try next</div><ul>{% for s in r.feedback.suggestions %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+  <div class="ticket-actions">
+    <form method="post" action="{{ url_for('studio.requirements_feedback', req_id=r.id) }}">
+      <input type="hidden" name="module" value="{{ module_filter }}">
+      <input type="hidden" name="type" value="{{ type_filter }}">
+      <button class="btn secondary btn-sm" type="submit">{{ 'Refresh feedback' if r.feedback else 'Get feedback' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('studio.requirements_delete', req_id=r.id) }}" onsubmit="return confirm('Delete this requirement?');">
+      <input type="hidden" name="module" value="{{ module_filter }}">
+      <input type="hidden" name="type" value="{{ type_filter }}">
+      <button class="btn danger btn-sm" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.MODULES_HINTS = {{ modules|tojson }};
+  document.addEventListener("DOMContentLoaded", function(){
+    qaLab.updateHint(document.getElementById("r-module").value);
+  });
+</script>
+{% endblock %}

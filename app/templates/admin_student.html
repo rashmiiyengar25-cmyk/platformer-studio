@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — Instructor View{% endblock %}
+{% block content %}
+<div class="card">
+  <a class="muted" href="{{ url_for('studio.admin') }}">&larr; back to class overview</a>
+  <h2 style="margin-top:8px;">{{ student.name }}{% if student.roll_no %} <span class="muted">({{ student.roll_no }})</span>{% endif %}</h2>
+  <p class="muted">{{ test_cases|length }} test case{{ '' if test_cases|length==1 else 's' }} · {{ requirements|length }} requirement{{ '' if requirements|length==1 else 's' }}</p>
+</div>
+
+<h2 class="serif" style="font-size:19px;">Test cases</h2>
+{% if not test_cases %}
+<div class="empty">No test cases yet.</div>
+{% endif %}
+{% for tc in test_cases %}
+{% set m = modules_by_id.get(tc.module_id) %}
+<div class="ticket">
+  <div class="ticket-head">
+    <div>
+      <div class="ticket-id">{{ tc.code }} · {{ m.name if m else '—' }}</div>
+      <div class="ticket-title">{{ tc.title }}</div>
+      <div class="ticket-meta">
+        <span class="tag type-{{ tc.test_type|replace('/', '') }}">{{ tc.test_type }}</span>
+        <span class="tag prio-{{ tc.priority }}">{{ tc.priority }} priority</span>
+      </div>
+    </div>
+    <span class="st-{{ tc.status|replace(' ', '') }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.08em;border:2.5px solid currentColor;border-radius:5px;padding:5px 10px;display:inline-block;transform:rotate(-4deg);">{{ tc.status.upper() }}</span>
+  </div>
+  <div class="ticket-body">
+    {% if tc.preconditions %}<div class="field-row"><div class="field-label">Preconditions</div><div class="field-val">{{ tc.preconditions }}</div></div>{% endif %}
+    <div class="field-row"><div class="field-label">Steps</div><div class="field-val"><ol class="steps-list">{% for s in tc.steps %}<li>{{ s }}</li>{% endfor %}</ol></div></div>
+    {% if tc.test_data %}<div class="field-row"><div class="field-label">Test data</div><div class="field-val">{{ tc.test_data }}</div></div>{% endif %}
+    <div class="field-row"><div class="field-label">Expected result</div><div class="field-val">{{ tc.expected }}</div></div>
+  </div>
+</div>
+{% endfor %}
+
+<h2 class="serif" style="font-size:19px;margin-top:24px;">Requirements</h2>
+{% if not requirements %}
+<div class="empty">No requirements yet.</div>
+{% endif %}
+{% for r in requirements %}
+{% set m = modules_by_id.get(r.module_id) %}
+<div class="ticket">
+  <div class="ticket-head">
+    <div>
+      <div class="ticket-id">{{ r.code }} · {{ m.name if m else '—' }}</div>
+      <div class="ticket-title">{{ r.statement }}</div>
+      <div class="ticket-meta">
+        <span class="tag type-{{ r.req_type|replace('-', '')|replace(' ','') }}">{{ r.req_type }}</span>
+        <span class="tag">{{ r.priority }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="ticket-body">
+    {% if r.acceptance_criteria %}<div class="field-row"><div class="field-label">Acceptance criteria</div><div class="field-val">{{ r.acceptance_criteria }}</div></div>{% endif %}
+    {% if r.notes %}<div class="field-row"><div class="field-label">Notes</div><div class="field-val">{{ r.notes }}</div></div>{% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

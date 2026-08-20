@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Game Brief{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Your assignment</h2>
+  <p class="muted">You're working with <strong>{{ game_name }}</strong> — {{ game_tagline }}. It has six testable mechanics: movement, jump physics, platform collision, coin scoring, an enemy patrol, and a goal flag. Your job is twofold: <strong>(1)</strong> design test cases that would actually catch bugs in these mechanics, and <strong>(2)</strong> write a requirements document that specifies, precisely, how each mechanic is supposed to behave.</p>
+  <form method="post" class="setup-row">
+    <input type="text" name="name" placeholder="Your name" value="{{ student.name }}" style="width:200px" required />
+    <input type="text" name="roll_no" placeholder="Roll no. (optional)" value="{{ student.roll_no or '' }}" style="width:160px" />
+    <button class="btn" type="submit">Save &amp; start</button>
+    {% if student.name %}<span class="muted">Saved — welcome back, {{ student.name }}.</span>{% endif %}
+  </form>
+</div>
+
+<div class="brief-grid">
+  <div class="card">
+    <h2>Game mechanics map</h2>
+    <p class="muted">Six mechanics, each tied to specific sprites and scripts. Open the Test Ledger or Requirements tab to work against any of them — both forms will show hints for the mechanic you pick.</p>
+    <ul class="module-list">
+      {% for m in modules %}
+      <li>
+        <div class="module-head">
+          <span class="module-name">{{ m.name }}</span>
+          <span class="role-pill">{{ m.sprite }}</span>
+        </div>
+        <div class="module-route mono">{{ m.location }}</div>
+        <div class="module-desc">{{ m.description }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Before you start</h3>
+    <ul class="checklist">
+      <li>Skim the mechanics — notice exact numbers (gravity -1/frame, jump velocity 14, enemy bounds ±190) that make good boundary cases.</li>
+      <li>In the <strong>Test Ledger</strong>, aim for a mix: positive, negative, boundary, and timing cases, not just "it works."</li>
+      <li>In the <strong>Requirements Doc</strong> tab, fill in the project overview once, then add one requirement statement per behavior you want specified — use MoSCoW priority.</li>
+      <li>Every test case needs steps someone else could follow exactly; every requirement needs acceptance criteria someone could verify.</li>
+      <li>Use the <strong>Field Guide</strong> tab if you get stuck — it covers both test design techniques and requirement-writing tips.</li>
+      <li>Click <strong>Get feedback</strong> on any test case or requirement once it's drafted for a mentor-style critique.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

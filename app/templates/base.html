@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}Platformer Studio{% endblock %} — Hero's Climb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div id="app">
+
+  <div class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <div class="eyebrow">Platformer Studio · Activity Sheet</div>
+        <h1>Testing &amp; Requirements for Hero's Climb</h1>
+        <p class="sub">Read the game brief, write real test cases against the actual mechanics, and draft a requirements document for the same game. Your work is saved to your account automatically.</p>
+      </div>
+      {% block badge %}{% endblock %}
+    </div>
+    <div class="tabbar">
+      <div class="tabbar-inner">
+        <a class="tab-btn {% if request.endpoint == 'studio.index' %}active{% endif %}" href="{{ url_for('studio.index') }}">01 · Game Brief</a>
+        <a class="tab-btn {% if request.endpoint == 'studio.ledger' %}active{% endif %}" href="{{ url_for('studio.ledger') }}">02 · Test Ledger</a>
+        <a class="tab-btn {% if request.endpoint == 'studio.requirements' %}active{% endif %}" href="{{ url_for('studio.requirements') }}">03 · Requirements Doc</a>
+        <a class="tab-btn {% if request.endpoint == 'studio.guide' %}active{% endif %}" href="{{ url_for('studio.guide') }}">04 · Field Guide</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="foot">PLATFORMER STUDIO — built for practicing test design &amp; requirements writing · <a href="{{ url_for('studio.admin') }}">instructor view</a></footer>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

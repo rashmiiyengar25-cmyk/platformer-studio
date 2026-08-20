@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Instructor View{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <h2 style="margin:0;">Class overview</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn secondary btn-sm" href="{{ url_for('studio.admin_export_tests_csv') }}">Export tests (.csv)</a>
+      <a class="btn secondary btn-sm" href="{{ url_for('studio.admin_export_requirements_csv') }}">Export requirements (.csv)</a>
+      <a class="btn ghost btn-sm" href="{{ url_for('studio.admin_logout') }}">Log out</a>
+    </div>
+  </div>
+  <p class="muted">{{ rows|length }} student{{ '' if rows|length==1 else 's' }} have started the activity.</p>
+
+  {% if not rows %}
+  <div class="empty">No submissions yet.</div>
+  {% else %}
+  <table class="admin-table" style="margin-top:10px;">
+    <thead>
+      <tr><th>Student</th><th>Roll no.</th><th>Test cases</th><th>Mechanics tested</th><th>Requirements</th><th>Mechanics specified</th><th>Overview</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.student.name }}</td>
+        <td>{{ row.student.roll_no or '—' }}</td>
+        <td>{{ row.tc_count }}</td>
+        <td>{{ row.tc_covered }} / {{ row.total_modules }}</td>
+        <td>{{ row.req_count }}</td>
+        <td>{{ row.req_covered }} / {{ row.total_modules }}</td>
+        <td>{{ '✓' if row.overview_done else '—' }}</td>
+        <td><a class="btn secondary btn-sm" href="{{ url_for('studio.admin_student', student_id=row.student.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

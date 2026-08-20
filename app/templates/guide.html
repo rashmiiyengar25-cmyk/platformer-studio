@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Field Guide{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>What makes a good test case</h2>
+  <p class="muted">A test case is a contract: given these preconditions, doing these exact steps must produce this exact, checkable result. If two students followed your steps, they should get the same outcome — and be able to tell, without asking you, whether it passed.</p>
+  <ul class="checklist">
+    <li><strong>One behavior per case.</strong> "Jumping works" is too broad — split it into jump-from-ground, jump-mid-air (should fail), jump-while-moving.</li>
+    <li><strong>Steps are literal actions,</strong> not descriptions. "Hold Right Arrow for 1 second" beats "test the movement."</li>
+    <li><strong>Expected result is verifiable,</strong> not vague. "Enemy's x position reverses direction at exactly x=190" beats "the enemy works."</li>
+    <li><strong>Say what should NOT happen too,</strong> when relevant — e.g. Score does not increase when re-touching an already-collected coin's old spot.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Test design techniques worth using here</h2>
+  <div class="technique">
+    <div class="t-name">Equivalence partitioning</div>
+    <p class="muted" style="margin:4px 0 0;">Group inputs into "classes" that should behave the same way, and test one representative from each class instead of every possible value.</p>
+    <div class="t-ex">Example: VY = 5 (rising), VY = 0, VY = -5 (falling) → three different classes for the landing check</div>
+  </div>
+  <div class="technique">
+    <div class="t-name">Boundary value analysis</div>
+    <p class="muted" style="margin:4px 0 0;">Bugs love edges. Test just below, at, and just above a limit.</p>
+    <div class="t-ex">Example: Enemy x = 189, 190, 191 — right at the patrol boundary</div>
+  </div>
+  <div class="technique">
+    <div class="t-name">Negative testing</div>
+    <p class="muted" style="margin:4px 0 0;">Deliberately do the wrong thing and confirm the game rejects or handles it gracefully rather than glitching.</p>
+    <div class="t-ex">Example: press Up Arrow while Hero is airborne and confirm no second jump is triggered</div>
+  </div>
+  <div class="technique">
+    <div class="t-name">State / sequence testing</div>
+    <p class="muted" style="margin:4px 0 0;">Test sequences of actions, not single frames — since real bugs often live between steps.</p>
+    <div class="t-ex">Example: collect Coin1, then Coin2, then touch Enemy, then reach Flag — does Score end at 2 as expected?</div>
+  </div>
+  <div class="technique">
+    <div class="t-name">Timing testing</div>
+    <p class="muted" style="margin:4px 0 0;">Confirm behavior holds up when two things happen at (nearly) the same moment.</p>
+    <div class="t-ex">Example: touch Enemy in the exact same frame Hero lands on Platform2 — which rule wins?</div>
+  </div>
+</div>
+
+<div class="card" style="position:relative;overflow:hidden;">
+  <h2>Worked example — test case</h2>
+  <p class="muted">A fully filled reference case. Notice how specific the steps and expected result are.</p>
+  <div class="ticket example-ticket" style="margin-top:14px;box-shadow:none;">
+    <div class="ribbon">EXAMPLE</div>
+    <div class="ticket-head">
+      <div>
+        <div class="ticket-id">TC-EX01 · Gravity & Jump Physics</div>
+        <div class="ticket-title">Pressing Up Arrow mid-air does not trigger a second jump</div>
+        <div class="ticket-meta">
+          <span class="tag type-Negative">Negative</span>
+          <span class="tag prio-High">High priority</span>
+        </div>
+      </div>
+      <div class="stamp-form"><span class="st-Pass" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.08em;border:2.5px solid currentColor;border-radius:5px;padding:5px 10px;display:inline-block;transform:rotate(-4deg);">PASS</span></div>
+    </div>
+    <div class="ticket-body">
+      <div class="field-row"><div class="field-label">Preconditions</div><div class="field-val">Green flag clicked. Hero standing on Ground (VY = 0).</div></div>
+      <div class="field-row"><div class="field-label">Steps</div><div class="field-val"><ol class="steps-list">
+        <li>Press Up Arrow once to jump from Ground.</li>
+        <li>While Hero is still rising (before it lands again), press Up Arrow a second time.</li>
+        <li>Watch Hero's trajectory and VY value through the rest of the arc.</li>
+      </ol></div></div>
+      <div class="field-val" style="padding:0 20px 4px;color:var(--ink-faint);font-size:12px;">Test data: initial VY set to 14 on first jump</div>
+      <div class="field-row"><div class="field-label">Expected result</div><div class="field-val">The second Up Arrow press has no effect — Hero follows one smooth arc back to Ground. VY is not reset to 14 again mid-air, because the jump condition requires touching Ground/Platform1/Platform2, which is false while airborne.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>What makes a good requirement statement</h2>
+  <p class="muted">A requirement is a promise the finished game keeps — precise enough that someone else could implement or test it without asking you what you meant.</p>
+  <ul class="checklist">
+    <li><strong>Use "shall" language.</strong> "The system shall reset Hero to (-200, 0) when Hero touches Enemy" beats "enemy collision resets you."</li>
+    <li><strong>One behavior per requirement.</strong> Don't bundle jump height and landing collision into the same statement.</li>
+    <li><strong>Make it testable.</strong> If you can't picture the test case that would verify it, the requirement is too vague — write acceptance criteria for every one.</li>
+    <li><strong>Prioritize honestly with MoSCoW.</strong> Not everything is a "Must have" — a coin-collect sound effect might be a "Could have."</li>
+    <li><strong>Separate Functional from Non-Functional.</strong> "Enemy patrols between x=-190 and x=190" is functional; "the game must run at a playable frame rate in the Scratch editor" is non-functional.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Worked example — requirement</h2>
+  <div class="ticket example-ticket" style="margin-top:14px;box-shadow:none;">
+    <div class="ribbon">EXAMPLE</div>
+    <div class="ticket-head">
+      <div>
+        <div class="ticket-id">REQ-EX01 · Coin Collection & Scoring</div>
+        <div class="ticket-title">The system shall award exactly one point per coin, and only once per coin.</div>
+        <div class="ticket-meta">
+          <span class="tag type-Functional">Functional</span>
+          <span class="tag moscow-must">Must have</span>
+        </div>
+      </div>
+    </div>
+    <div class="ticket-body">
+      <div class="field-row"><div class="field-label">Acceptance criteria</div><div class="field-val">When Hero touches a visible coin, Score increases by exactly 1 and the coin becomes permanently hidden for the rest of that play session. Revisiting the coin's former location does not change Score again.</div></div>
+      <div class="field-row"><div class="field-label">Notes</div><div class="field-val">Applies identically to Coin1 and Coin2; order of collection should not affect the final total.</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
